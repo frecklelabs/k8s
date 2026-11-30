@@ -53,3 +53,10 @@ spec:
             globalMounts:
               - path: /store01/vault01
                 readOnly: true
+        # Budget local disk before moving playback scratch off the cache PVC.
+        - op: add
+          path: /spec/values/persistence/transcode/sizeLimit
+          value: 40Gi
+        - op: add
+          path: /spec/values/controllers/jellyfin/containers/app/resources/requests/ephemeral-storage
+          value: 40Gi
