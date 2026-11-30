@@ -4,8 +4,10 @@
 // fresh at the start of every run.
 //
 // Env: GITHUB_APP_ID, GITHUB_APP_PRIVATE_KEY (Secret renovate-github-app).
-import { spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { createSign } from 'node:crypto';
+import { once } from 'node:events';
+import { startHashinIndex } from './hashin-index.mjs';
 
 const ORG = 'frecklelabs';
 const API = 'https://api.github.com';
@@ -76,14 +78,19 @@ try {
   process.exit(0);
 }
 console.log('renovate: running for ' + ORG + ' (installation ' + inst.id + ')');
-const run = spawnSync('renovate', [], {
+const hashinIndex = await startHashinIndex(proxyEnv.PIP_INDEX_URL);
+const run = spawn('renovate', [], {
   stdio: 'inherit',
   env: {
     ...env,
     RENOVATE_TOKEN: token,
     // Never put the token in here: Renovate logs customEnvVariables
     // unmasked at debug level (C-9 dry run, 2026-11-07).
-    RENOVATE_CUSTOM_ENV_VARIABLES: JSON.stringify(proxyEnv),
+    RENOVATE_CUSTOM_ENV_VARIABLES: JSON.stringify({ ...proxyEnv, INDEX_URL: hashinIndex.url }),
   },
 });
-process.exit(run.status ?? 1);
+for (const signal of ['SIGINT', 'SIGTERM']) {
+  process.on(signal, () => run.kill(signal));
+}
+const [status] = await once(run, 'exit');
+process.exit(status ?? 1);
