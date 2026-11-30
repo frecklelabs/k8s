@@ -25,6 +25,11 @@ spec:
       baseDomain: windmill.fairy.freckle.tools
       baseProtocol: https
 
+      app:
+        extraEnv:
+          - name: TRUSTED_PROXIES
+            value: "127.0.0.0/8,::1/128"
+
       workerGroups:
         - name: default
           replicas: 1
