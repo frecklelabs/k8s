@@ -7,6 +7,7 @@
 {
   platform: 'github',
   autodiscover: true,
+  extends: ['github>frecklelabs/k8s//.renovate/githubActionsReleaseAge.json5'],
   // A normal global default loses to the explicit behind-base-branch setting
   // in existing repos. force survives repo, manager and package-rule merges.
   // Rebase only on conflicts: moving main must not rebuild every open PR.
