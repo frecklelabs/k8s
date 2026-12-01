@@ -12,5 +12,5 @@ spec:
   ref:
     # Keep in step with agentgateway-crds (Renovate groups them). Read the
     # release notes and bump deliberately; never automerge.
-    tag: v1.8.0
+    tag: v1.7.0
   url: oci://cr.agentgateway.dev/charts/agentgateway
