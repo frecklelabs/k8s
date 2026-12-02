@@ -11,6 +11,8 @@ spec:
       app.kubernetes.io/name: *app
   interval: 1h
   path: ./kubernetes/apps/system-upgrade/app
+  components:
+    - ../atlantis-policy
   prune: true
   retryInterval: 2m
   sourceRef:
