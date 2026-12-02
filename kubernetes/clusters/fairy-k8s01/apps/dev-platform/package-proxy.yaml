@@ -24,12 +24,3 @@ spec:
   timeout: 5m
   prune: true
   wait: true
-  patches:
-    - target:
-        group: helm.toolkit.fluxcd.io
-        kind: HelmRelease
-        name: package-proxy
-      patch: |
-        - op: replace
-          path: /spec/values/image/tag
-          value: v0.11.0@sha256:0899346c9ca7a79e14b4d23f91a43ab40aadb8e6d3b4fb78eeca14dd7a5abefe
