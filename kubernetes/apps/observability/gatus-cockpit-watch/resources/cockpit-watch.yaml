@@ -2,10 +2,10 @@
 # Merged into Gatus's config (every file in its config dir is read). The one
 # alert that can't go through cockpit: cockpit itself not answering. Checked
 # through the public webhook host, the same path every Alertmanager uses, and
-# pushed straight to ntfy on fairy over Cluster Mesh.
+# pushed straight to ntfy on fairy through the local egress alias.
 alerting:
   ntfy:
-    url: http://ntfy-fairy.ntfy.svc.cluster.local
+    url: http://ntfy-fairy-tailnet-egress.observability.svc.cluster.local
     topic: cockpit
     token: $${NTFY_TOKEN}
     priority: 4
