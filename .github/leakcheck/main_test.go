@@ -81,6 +81,12 @@ func TestBackstop(t *testing.T) {
 	check("introduced diff", base, added, patterns, `{}`, 1, "data.txt")
 	check("transient historical diff", base, removed, patterns, `{}`, 1, "data.txt")
 	check("commit message", removed, message, patterns, `{}`, 1, "message")
+	check("skip one commit's diff and retain ordinary message", base, message, patterns,
+		`{"skip_commits":["`+added+`"]}`, 1, "message")
+	check("skip one commit's message and retain ordinary diff", base, message, patterns,
+		`{"skip_commits":["`+message+`"]}`, 1, "data.txt")
+	check("skip eligible commit content", base, added, patterns,
+		`{"skip_commits":["`+added+`"]}`, 0, "")
 	check("clean", added, removed, patterns, `{}`, 0, "")
 	check("PR title edit", added, removed, patterns, `{"title":"`+forbidden+`"}`, 1, "PR title")
 	check("PR body edit", added, removed, patterns, `{"body":"`+forbidden+`"}`, 1, "PR body")

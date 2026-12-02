@@ -31,11 +31,19 @@ func run(args []string, patterns string, out io.Writer) int {
 		return fail()
 	}
 	var pr struct {
-		Title string `json:"title"`
-		Body  string `json:"body"`
+		Title       string   `json:"title"`
+		Body        string   `json:"body"`
+		SkipCommits []string `json:"skip_commits"`
 	}
 	if json.Unmarshal(metadata, &pr) != nil {
 		return fail()
+	}
+	skipped := make(map[string]bool, len(pr.SkipCommits))
+	for _, commit := range pr.SkipCommits {
+		if !sha.MatchString(commit) || skipped[commit] {
+			return fail()
+		}
+		skipped[commit] = true
 	}
 	findings := append(s.Scan("PR title", pr.Title), s.Scan("PR body", pr.Body)...)
 	git := func(a ...string) ([]byte, error) {
@@ -56,6 +64,9 @@ func run(args []string, patterns string, out io.Writer) int {
 	for _, commit := range strings.Fields(string(commits)) {
 		if !sha.MatchString(commit) {
 			return fail()
+		}
+		if skipped[commit] {
+			continue
 		}
 		message, err := git("show", "-s", "--format=%B", commit)
 		if err != nil {
