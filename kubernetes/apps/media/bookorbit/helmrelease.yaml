@@ -39,7 +39,7 @@ spec:
             # Local article-sort patch preserves displayed names and metadata.
             image:
               repository: ghcr.io/frecklelabs/bookorbit
-              tag: 3.6.0-5@sha256:1c9eae3968a96ad43f64e5e2ffce53c983bfb25f1ded11f1fe3bcc09cd0648bb
+              tag: 3.6.0-6@sha256:fad2b932d97c35e3451022573224c975cc68b2f53a35791e652287886cf988bf
             env:
               ACCESSION_METADATA_EXECUTOR: http://accession.media.svc.cluster.local/bookorbit/metadata/execute
               ACCESSION_METADATA_TOKEN:
