@@ -18,11 +18,11 @@ metadata:
 spec:
   accessModes: [ReadWriteOnce]
   # Headroom for 30 days of 6-hourly bzip2 bases plus WAL (C-3937).
-  # Continued database growth exhausted 150Gi; 500Gi is not a measured
-  # steady-state requirement. Expansion cannot be undone by a Git revert.
+  # 1Ti restores headroom after quota exhaustion; it is not measured
+  # steady-state sizing. Expansion cannot be undone by a Git revert.
   resources:
     requests:
-      storage: 500Gi
+      storage: 1Ti
   storageClassName: truenas-nfs-backup
 ---
 apiVersion: batch/v1
