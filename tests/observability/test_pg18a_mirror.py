@@ -22,12 +22,15 @@ def series(values, **overrides):
     return dict(series=f'kube_cronjob_status_last_successful_time{{{labels}}}', values=values)
 
 
-def case(name, inputs, checks):
-    expected = [dict(exp_labels=RULE_DEF['labels'], exp_annotations=RULE_DEF['annotations'])]
+def alert_checks(rule, checks):
+    expected = [dict(exp_labels=rule['labels'], exp_annotations=rule['annotations'])]
+    return [dict(eval_time=f'{seconds}s', alertname=rule['alert'],
+                 exp_alerts=expected if firing else []) for seconds, firing in checks]
+
+
+def case(name, inputs, checks, rule=RULE_DEF):
     return dict(name=name, interval='30s', input_series=inputs,
-                alert_rule_test=[dict(eval_time=f'{seconds}s', alertname=RULE_DEF['alert'],
-                                      exp_alerts=expected if firing else [])
-                                 for seconds, firing in checks])
+                alert_rule_test=alert_checks(rule, checks))
 
 
 cases = [
@@ -46,6 +49,51 @@ cases = [
     case('duplicate reporters, one valid', [series('0x4', instance='first'),
                                            series(f'{EPOCH}x4', instance='second')], [(60, False)]),
     case('future timestamp', [series(f'{EPOCH + 600}x4')], [(60, True)]),
+]
+
+low_rule, critical_rule, missing_rule = SPEC['groups'][1]['rules']
+GIB = 1024 ** 3
+
+
+def capacity(available, total, **overrides):
+    labels = ','.join(f'{key}="{value}"' for key, value in (LABELS | overrides).items()
+                      if key != 'job')
+    return [dict(series=f'pg18a_mirror_mount_{kind}_bytes{{{labels}}}', values=values)
+            for kind, values in [('available', available), ('total', total)]]
+
+
+def transition(name, inputs, checks):
+    test = case(name, inputs, [])
+    for index, rule in enumerate((low_rule, critical_rule, missing_rule)):
+        test['alert_rule_test'].extend(alert_checks(
+            rule, [(seconds, states[index]) for seconds, *states in checks]))
+    return test
+
+
+cases += [
+    case('warning waits ten minutes and clears at 256 GiB',
+         capacity(f'{200 * GIB} _x20 {256 * GIB}', f'{2048 * GIB} _x20 {2048 * GIB}'),
+         [(570, False), (600, True), (630, False)], low_rule),
+    case('critical has no hold and 128 GiB is not critical',
+         capacity(f'{128 * GIB} 0', f'{2048 * GIB}x1'),
+         [(0, False), (30, True), (1830, False)], critical_rule),
+    case('gap on startup or a lost publisher; the next pair clears it',
+         capacity(f'_ {512 * GIB} _x60 {512 * GIB}', f'_ {2048 * GIB} _x60 {2048 * GIB}'),
+         [(0, True), (30, False), (1800, False), (1830, True), (1860, False)], missing_rule),
+    case('ignore another mirror, zero total and torn pairs',
+         capacity('0 _ 0', f'0 {2048 * GIB} _')
+         + capacity('0x3', f'{2048 * GIB}x3', cronjob='other-mirror'),
+         [(0, True), (30, True), (60, True)], missing_rule),
+    transition('zero, torn pair, then valid critical and healthy pairs',
+               capacity(f'_ 0 _x21 {100 * GIB} {512 * GIB}',
+                        f'_ {2048 * GIB} _x20 {2048 * GIB}x2'),
+               [(60, False, True, False), (630, True, True, False),
+                (660, False, False, True), (690, False, True, False),
+                (720, False, False, False)]),
+    transition('zero expires at 30 minutes and the next pair clears the gap',
+               capacity(f'_ 0 _x60 {512 * GIB}', f'_ {2048 * GIB} _x60 {2048 * GIB}'),
+               [(1800, True, True, False), (1830, False, False, True),
+                (1860, False, False, False)]),
 ]
 
 with tempfile.TemporaryDirectory(prefix='pg18a-mirror-alert-') as directory:
