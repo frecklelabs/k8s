@@ -17,7 +17,7 @@
 set -euo pipefail
 
 # renovate: datasource=github-releases depName=kubevirt/containerized-data-importer
-TAG=v1.66.1
+TAG=v1.67.0
 
 REPO=kubevirt/containerized-data-importer
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
