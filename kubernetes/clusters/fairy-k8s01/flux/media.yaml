@@ -9,6 +9,7 @@ metadata:
     # Opt in to the cluster-wide GHCR pull secret, for private frecklelabs
     # images. Only workloads that reference `ghcr-pull` use it.
     freckle.systems/ghcr-pull: "true"
+    freckle.systems/findings-trust: "true"
   annotations:
     kustomize.toolkit.fluxcd.io/prune: disabled
 ---

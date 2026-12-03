@@ -1,0 +1,46 @@
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: trust-manager
+spec:
+  interval: 5m
+  layerSelector:
+    mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+    operation: copy
+  ref:
+    tag: v0.26.0
+  url: oci://quay.io/jetstack/charts/trust-manager
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: trust-manager
+spec:
+  interval: 30m
+  chartRef:
+    kind: OCIRepository
+    name: trust-manager
+  dependsOn:
+    - name: cert-manager
+  install:
+    remediation:
+      retries: -1
+  upgrade:
+    cleanupOnFail: true
+    remediation:
+      strategy: rollback
+      retries: 3
+  values:
+    global:
+      rbac:
+        aggregateClusterRoles: false
+    defaultPackage:
+      enabled: false
+    secretTargets:
+      enabled: false
+    app:
+      trust:
+        namespace: trust-sources
+      targetNamespaces:
+        - trust-sources

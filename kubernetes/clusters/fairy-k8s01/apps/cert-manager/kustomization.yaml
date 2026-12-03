@@ -12,3 +12,4 @@ resources:
   - ./cnp-webhook.yaml
   - ./external-secrets.yaml
   - ./issuers.yaml
+  - ./trust-manager.yaml
