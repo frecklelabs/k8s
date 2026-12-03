@@ -17,5 +17,6 @@ customization:
       - siderolabs/joydev
       - siderolabs/lldpd
       - siderolabs/mei
+      - siderolabs/nfsrahead
       - siderolabs/uhid
       - siderolabs/uinput
