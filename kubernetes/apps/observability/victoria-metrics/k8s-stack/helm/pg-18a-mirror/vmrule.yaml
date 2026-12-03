@@ -34,3 +34,78 @@ spec:
               The last successful run is more than 45 minutes old or the success timestamp is unavailable.
               Check the CronJob status, recent Job logs, and kube-state-metrics freshness.
               This signal does not verify backup contents or recoverability.
+    - name: pg-18a-mirror-capacity
+      interval: 30s
+      rules:
+        - alert: Pg18aBucketMirrorCapacityLow
+          expr: |-
+            WITH (
+              identity = {cluster="fairy-k8s01", namespace="db", cronjob="pg-18a-bucket-mirror"},
+              available = {__name__="pg18a_mirror_mount_available_bytes", identity},
+              total = {__name__="pg18a_mirror_mount_total_bytes", identity},
+              observed_at = tlast_over_time(available[30m]),
+              available_bytes = last_over_time(available[30m]),
+              total_bytes = last_over_time(total[30m])
+            )
+            min((available_bytes >= 0)
+              and (total_bytes > 0)
+              and (available_bytes <= total_bytes)
+              and (observed_at == tlast_over_time(total[30m]))
+              and (time() - observed_at >= 0)
+              and (time() - observed_at < 1800)) < 274877906944
+          for: 10m
+          labels:
+            severity: warning
+            <<: &mirror
+              cluster: fairy-k8s01
+              namespace: db
+              cronjob: pg-18a-bucket-mirror
+          annotations:
+            summary: pg-18a bucket mirror mount has less than 256 GiB available
+            description: Check exact mirror capacity before the next base backup or catch-up.
+        - alert: Pg18aBucketMirrorCapacityCritical
+          expr: |-
+            WITH (
+              identity = {cluster="fairy-k8s01", namespace="db", cronjob="pg-18a-bucket-mirror"},
+              available = {__name__="pg18a_mirror_mount_available_bytes", identity},
+              total = {__name__="pg18a_mirror_mount_total_bytes", identity},
+              observed_at = tlast_over_time(available[30m]),
+              available_bytes = last_over_time(available[30m]),
+              total_bytes = last_over_time(total[30m])
+            )
+            min((available_bytes >= 0)
+              and (total_bytes > 0)
+              and (available_bytes <= total_bytes)
+              and (observed_at == tlast_over_time(total[30m]))
+              and (time() - observed_at >= 0)
+              and (time() - observed_at < 1800)) < 137438953472
+          labels:
+            <<: *mirror
+            severity: critical
+          annotations:
+            summary: pg-18a bucket mirror mount has less than 128 GiB available
+            description: Verify exact mirror capacity and address it before the next base backup or catch-up.
+        - alert: Pg18aBucketMirrorCapacityMissing
+          expr: |-
+            WITH (
+              identity = {cluster="fairy-k8s01", namespace="db", cronjob="pg-18a-bucket-mirror"},
+              available = {__name__="pg18a_mirror_mount_available_bytes", identity},
+              total = {__name__="pg18a_mirror_mount_total_bytes", identity},
+              observed_at = tlast_over_time(available[30m]),
+              available_bytes = last_over_time(available[30m]),
+              total_bytes = last_over_time(total[30m])
+            )
+            absent(min((available_bytes >= 0)
+              and (total_bytes > 0)
+              and (available_bytes <= total_bytes)
+              and (observed_at == tlast_over_time(total[30m]))
+              and (time() - observed_at >= 0)
+              and (time() - observed_at < 1800)))
+          labels:
+            <<: *mirror
+            severity: warning
+          annotations:
+            summary: No fresh, valid pg-18a bucket mirror mount capacity observation
+            description: >-
+              The latest complete reading must be less than 30 minutes old.
+              Check the CronJob, capacity publishing logs, and vmagent. Missing telemetry does not mean zero free bytes.

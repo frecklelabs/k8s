@@ -49,6 +49,36 @@ spec:
           containers:
             - name: rclone
               image: rclone/rclone:1.76.0
+              command:
+                - /bin/sh
+                - -c
+                - |
+                  publish_capacity() {
+                    capacity=$(timeout -k 1 3 stat -f -c '%t %S %a %b' /mirror) || return 1
+                    observed_at=$(date +%s) || return 1
+                    payload=$(printf '%s\n' "$capacity" | awk -v timestamp="$observed_at$1" '
+                      NF != 4 || $1 != "6969" || $2 !~ /^[0-9]+$/ || $3 !~ /^[0-9]+$/ || $4 !~ /^[0-9]+$/ { exit 1 }
+                      $2 <= 0 || $4 <= 0 || $3 > $4 || $2 * $4 > 9007199254740991 { exit 1 }
+                      {
+                        labels = "{cluster=\"fairy-k8s01\",namespace=\"db\",cronjob=\"pg-18a-bucket-mirror\"}"
+                        printf "pg18a_mirror_mount_available_bytes%s %.0f %s\n", labels, $2 * $3, timestamp
+                        printf "pg18a_mirror_mount_total_bytes%s %.0f %s\n", labels, $2 * $4, timestamp
+                      }
+                    ') || return 1
+                    timeout -k 1 3 wget -Y off -q -O /dev/null --header='Content-Type: text/plain' --post-data="$payload" \
+                      http://vmagent-vm.observability.svc.cluster.local:8429/api/v1/import/prometheus
+                  }
+
+                  publish_capacity 000 || echo 'mirror capacity: start observation unavailable' >&2
+                  rclone "$@" &
+                  sync_pid=$!
+                  trap 'kill -TERM "$sync_pid" 2>/dev/null; wait "$sync_pid"; exit 143' TERM
+                  wait "$sync_pid"
+                  sync_status=$?
+                  trap - TERM
+                  publish_capacity 001 || echo 'mirror capacity: end observation unavailable' >&2
+                  exit "$sync_status"
+                - mirror-sync
               args:
                 - sync
                 - rgw:$(BUCKET_NAME)
