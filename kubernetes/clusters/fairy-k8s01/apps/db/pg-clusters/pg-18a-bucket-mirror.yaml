@@ -1,10 +1,7 @@
 ---
-# Off-cluster copy of the pg-18a barman bucket. rclone mirrors the RGW
-# bucket into a dataset on fairy-store01 every 15 minutes; the dataset is
-# then covered by the same ZFS snapshot + replication tasks as the VolSync
-# targets. Worst case a cluster loss costs one interval of WAL beyond the
-# last mirror. The mirror propagates barman's retention deletes (ZFS
-# snapshots keep the longer history), which is why `sync` not `copy`.
+# Off-cluster copy of the pg-18a barman bucket. The CronJob runs rclone sync
+# every 15 minutes to mirror the RGW bucket onto the NAS. Sync propagates
+# barman's retention deletes; copy would leave those objects behind.
 #
 # Restore after a cluster rebuild: recreate the OBC, `rclone sync` the
 # dataset back into the bucket (reverse of the command below), then
@@ -17,12 +14,11 @@ metadata:
     kustomize.toolkit.fluxcd.io/prune: disabled
 spec:
   accessModes: [ReadWriteOnce]
-  # Headroom for 30 days of 6-hourly bzip2 bases plus WAL (C-3937).
-  # 1Ti restores headroom after quota exhaustion; it is not measured
-  # steady-state sizing. Expansion cannot be undone by a Git revert.
+  # Headroom for retained base backups and WAL (C-5415).
+  # Expansion cannot be undone by a Git revert.
   resources:
     requests:
-      storage: 1Ti
+      storage: 2Ti
   storageClassName: truenas-nfs-backup
 ---
 apiVersion: batch/v1
