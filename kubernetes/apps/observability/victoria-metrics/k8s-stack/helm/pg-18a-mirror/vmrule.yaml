@@ -1,0 +1,36 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.freckle.systems/operator.victoriametrics.com/vmrule_v1beta1.json
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: pg-18a-mirror
+spec:
+  groups:
+    - name: pg-18a-mirror
+      interval: 30s
+      rules:
+        - alert: Pg18aBucketMirrorSuccessMissing
+          expr: |-
+            WITH (
+              sample = kube_cronjob_status_last_successful_time{
+                cluster="fairy-k8s01", job="kube-state-metrics", namespace="db", cronjob="pg-18a-bucket-mirror"
+              }
+            )
+            absent(max(
+              (sample > 0)
+              and (time() - timestamp(sample) < 60)
+              and (time() - sample >= 0)
+              and (time() - sample <= 2700)
+            ))
+          labels:
+            severity: warning
+            cluster: fairy-k8s01
+            namespace: db
+            cronjob: pg-18a-bucket-mirror
+            job: kube-state-metrics
+          annotations:
+            summary: No recent recorded success for the pg-18a bucket mirror
+            description: >-
+              The last successful run is more than 45 minutes old or the success timestamp is unavailable.
+              Check the CronJob status, recent Job logs, and kube-state-metrics freshness.
+              This signal does not verify backup contents or recoverability.
