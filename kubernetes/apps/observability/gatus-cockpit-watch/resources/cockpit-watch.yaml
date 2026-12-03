@@ -33,3 +33,19 @@ endpoints:
     alerts:
       - type: ntfy
         description: cockpit isn't answering, so alerts reach neither the agents nor you
+  - name: ntfy-health
+    group: reachability-only
+    url: http://ntfy-fairy-tailnet-egress/v1/health
+    method: GET
+    interval: 5m
+    client:
+      ignore-redirect: true
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].healthy == true"
+    ui:
+      hide-url: true
+      hide-hostname: true
+      hide-port: true
+      hide-errors: true
+      hide-conditions: true
