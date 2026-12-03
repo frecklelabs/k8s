@@ -39,7 +39,7 @@ nodes:
   - host: cn03
     ip: 10.189.3.18
     role: control-plane
-    schematicId: "@schematics/cn.yaml"
+    schematicId: "@schematics/cn-nfsrahead.yaml"
     data:
       powerFeed: pdu01
       homelanBridgeMac: "02:1f:80:03:00:03"
