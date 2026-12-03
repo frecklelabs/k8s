@@ -9,3 +9,4 @@ components:
 resources:
   - ./cloudnative-pg.yaml
   - ./barman-plugin.yaml
+  - ./cnp-cloudnative-pg-operator.yaml
