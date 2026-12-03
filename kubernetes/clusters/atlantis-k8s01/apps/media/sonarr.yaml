@@ -57,6 +57,14 @@ spec:
                       ignore-redirect: true
                     conditions:
                       - "[STATUS] == 200"
+              ui:
+                annotations:
+                  gatus.home-operations.com/endpoint: |-
+                    path: /
+                    client:
+                      ignore-redirect: true
+                    conditions:
+                      - "[STATUS] == 302"
     # The live PVC was created by the restic component, which restores from a
     # bootstrap ReplicationDestination via dataSourceRef. The rsync-tls PVC has
     # none, and PVC spec is immutable, so dropping it would fail the apply.

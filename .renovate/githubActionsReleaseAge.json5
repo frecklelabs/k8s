@@ -1,0 +1,13 @@
+{
+  $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+  packageRules: [
+    {
+      description: 'Hold GitHub Actions and reusable workflow updates for at least three days',
+      matchManagers: ['github-actions'],
+      matchDepTypes: ['action', 'workflow'],
+      minimumReleaseAge: '3 days',
+      minimumReleaseAgeBehaviour: 'timestamp-required',
+      internalChecksFilter: 'strict',
+    },
+  ],
+}

@@ -2,8 +2,9 @@
 name: Kustomization Completeness Check
 
 on:
-  pull_request:
-    branches: ["main"]
+  # Pull requests and merge queue groups run this through render.yaml, whose
+  # "Render - Success" is the required check.
+  workflow_call:
   push:
     branches: ["main"]
 
@@ -21,8 +22,12 @@ jobs:
     outputs:
       changed-files: ${{ steps.changed-files.outputs.changed_files }}
     steps:
+      # Skipped on merge_group (the action only knows pull_request and
+      # push): the output stays empty, which is not '[]', so a queue group
+      # always validates in full.
       - name: Get Changed Files
         id: changed-files
+        if: ${{ github.event_name != 'merge_group' }}
         uses: bjw-s-labs/action-changed-files@147be9638332cf68fd60714a610509d7a9360d60 # v0.7.0
         with:
           patterns: |-
@@ -44,7 +49,7 @@ jobs:
 
       # kubectl from mise.toml, the version the clusters run.
       - name: Setup kubectl
-        uses: jdx/mise-action@90f833d396d0cc3674b631d2d225e306476c303a # v5.2.10
+        uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
         with:
           install_args: kubectl
 

@@ -12,4 +12,5 @@ configMapGenerator:
     files:
       - ./config/config.json5
       - ./config/run.mjs
+      - ./config/hashin-index.mjs
       - ./config/npm-lockfile-registry.mjs

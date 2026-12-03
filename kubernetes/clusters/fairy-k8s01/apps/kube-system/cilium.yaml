@@ -34,6 +34,14 @@ spec:
             bandwidthManager:
               enabled: true
               bbr: false
+            hubble:
+              redact:
+                enabled: true
+                http:
+                  urlQuery: false
+                  userInfo: true
+                  headers:
+                    deny: [X-Api-Key]
             # Nodes peer with fairy-udm01 to announce LoadBalancer IPs and the
             # per-node pod CIDRs; the peering itself is in ./bgp (own
             # Kustomization, dependsOn cilium).

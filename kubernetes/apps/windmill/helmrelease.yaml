@@ -8,10 +8,13 @@ spec:
   chart:
     spec:
       chart: windmill
-      version: 4.0.331
+      version: 4.0.345
       sourceRef:
         kind: HelmRepository
         name: windmill
+  upgrade:
+    strategy:
+      name: RetryOnFailure
   values:
     postgresql:
       enabled: false
@@ -21,6 +24,11 @@ spec:
       databaseUrlSecretName: windmill
       baseDomain: windmill.fairy.freckle.tools
       baseProtocol: https
+
+      app:
+        extraEnv:
+          - name: TRUSTED_PROXIES
+            value: "127.0.0.0/8,::1/128"
 
       workerGroups:
         - name: default

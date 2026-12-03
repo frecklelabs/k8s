@@ -39,3 +39,13 @@ spec:
       VOLSYNC_UID: "1001"
       VOLSYNC_CAPACITY: 10Gi
       VOLSYNC_SCHEDULE: "41 * * * *"
+  patches:
+    - target:
+        kind: HelmRelease
+      patch: |-
+        - op: add
+          path: /spec/valuesFrom
+          value:
+            - kind: ConfigMap
+              name: tracearr-backup-verifier-values
+              optional: true

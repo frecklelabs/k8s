@@ -31,7 +31,7 @@ spec:
     spec:
       containers:
         - name: reader
-          image: ghcr.io/jina-ai/reader:oss@sha256:8cc9a5cf6dc9c240235fccc0026661de74b6e13c21b36e6a86b3281b9ef10f28
+          image: ghcr.io/jina-ai/reader:oss@sha256:9d045800ffa1bc95021cd4836899bd08cb2dcf343f65e60734ff2f274bd77f3e
           ports:
             - containerPort: 8081
               name: http

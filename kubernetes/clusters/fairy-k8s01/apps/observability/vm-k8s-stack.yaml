@@ -68,7 +68,7 @@ spec:
                         path: /spec/template/spec/containers/-
                         value:
                           name: udev-queue-collector
-                          image: ghcr.io/frecklelabs/udev-queue-collector@sha256:49abd1af2b8e1cb30bf402c96e340264e92ce38357af95b8c47577a2f6339b8c
+                          image: ghcr.io/frecklelabs/udev-queue-collector@sha256:978b95871cba7a1041f087eec0b1b7f31e77b7fba1d98d0a1471095382146c56
                           args:
                           - --udev-dir=/host/root/run/udev
                           - --output=/textfile/udev_queue.prom
