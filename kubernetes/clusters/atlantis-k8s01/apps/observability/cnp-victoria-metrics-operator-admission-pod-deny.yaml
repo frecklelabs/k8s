@@ -1,0 +1,22 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: victoria-metrics-operator-admission-pod-deny
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/instance: vm-k8s-stack
+      app.kubernetes.io/name: victoria-metrics-operator
+  enableDefaultDeny:
+    ingress: false
+    egress: false
+  ingressDeny:
+    - fromEndpoints:
+        - matchExpressions:
+            - key: k8s:io.kubernetes.pod.namespace
+              operator: Exists
+      toPorts:
+        - ports:
+            - port: "9443"
+              protocol: TCP
