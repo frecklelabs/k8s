@@ -52,3 +52,27 @@ spec:
               protocol: UDP
             - port: "5353"
               protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: bind9-primary-tailnet-notify
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: bind9-primary
+      io.cilium.k8s.policy.serviceaccount: bind9-primary
+  enableDefaultDeny:
+    egress: false
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: tailscale
+            tailscale.com/parent-resource-type: proxygroup
+            tailscale.com/parent-resource: egress-proxy
+      toPorts:
+        - ports:
+            - port: "10619"
+              protocol: TCP
+            - port: "10901"
+              protocol: UDP
