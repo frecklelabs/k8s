@@ -1,5 +1,5 @@
-# Vendored from kubevirt/containerized-data-importer @ v1.66.1
-# Source: https://github.com/kubevirt/containerized-data-importer/releases/download/v1.66.1/cdi-cr.yaml
+# Vendored from kubevirt/containerized-data-importer @ v1.67.0
+# Source: https://github.com/kubevirt/containerized-data-importer/releases/download/v1.67.0/cdi-cr.yaml
 # To bump: change TAG in scripts/vendor-cdi.sh and re-run.
 ---
 apiVersion: cdi.kubevirt.io/v1beta1
