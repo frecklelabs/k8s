@@ -29,6 +29,7 @@ resources:
   - ./mcp-victoriametrics.yaml
   - ./mcp-victoriatraces.yaml
   - ./opentelemetry-operator.yaml
+  - ./cnp-opentelemetry-operator-admission-pod-deny.yaml
   - ./opentelemetry-collector.yaml
 patches:
   - target:
