@@ -5,6 +5,14 @@ kind: Kustomization
 resources:
   - ../../../../../apps/networking/tailscale-operator/wif-operator
   - ./version.yaml
+patches:
+  - target:
+      kind: OCIRepository
+      name: tailscale-operator
+    patch: |-
+      - op: replace
+        path: /spec/ref/tag
+        value: '1.106.4'
 replacements:
   - source:
       kind: OCIRepository
