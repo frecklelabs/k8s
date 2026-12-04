@@ -5,7 +5,7 @@ kind: Deployment
 metadata:
   name: floppy-flow-logger
 spec:
-  replicas: 1
+  replicas: 0
   # Avoid duplicate capture streams during updates.
   strategy:
     type: Recreate
