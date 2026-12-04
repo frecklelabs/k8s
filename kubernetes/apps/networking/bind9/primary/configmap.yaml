@@ -36,7 +36,7 @@ data:
       # Service, so only one replica hears it; the other catches up on the
       # SOA refresh timer).
       notify explicit;
-      also-notify { ${DNS_SECONDARY_FAIRY_IP} port 53; ${DNS_SECONDARY_ATLANTIS_IP} port 53; };
+      also-notify { ${BIND9_NOTIFY_FAIRY_IP:=${DNS_SECONDARY_FAIRY_IP}} port 53; ${DNS_SECONDARY_ATLANTIS_IP} port 53; };
       dnssec-validation no;
       minimal-responses yes;
       version none;
