@@ -1,0 +1,44 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumClusterwideNetworkPolicy
+metadata:
+  name: mcp-atlantis-egress-listeners
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:io.kubernetes.pod.namespace: tailscale
+      tailscale.com/parent-resource-type: proxygroup
+      tailscale.com/parent-resource: egress-proxy
+  enableDefaultDeny:
+    ingress: false
+    egress: false
+  ingressDeny:
+    - fromEndpoints:
+        - matchExpressions:
+            - {key: 'k8s:io.cilium.k8s.policy.cluster', operator: NotIn, values: ['${CLUSTER_NAME}']}
+        - matchExpressions:
+            - {key: 'k8s:io.kubernetes.pod.namespace', operator: NotIn, values: [ai-mcp, gateway-system]}
+        - matchExpressions:
+            - &agentNamespace {key: 'k8s:io.kubernetes.pod.namespace', operator: In, values: [ai-mcp]}
+            - {key: 'k8s:gateway.networking.k8s.io/gateway-name', operator: NotIn, values: [agent-mcp]}
+        - matchExpressions:
+            - *agentNamespace
+            - {key: 'k8s:io.cilium.k8s.policy.serviceaccount', operator: NotIn, values: [agent-mcp]}
+        - matchExpressions:
+            - &envoyNamespace {key: 'k8s:io.kubernetes.pod.namespace', operator: In, values: [gateway-system]}
+            - {key: 'k8s:gateway.envoyproxy.io/owning-gateway-name', operator: NotIn, values: [mcp]}
+        - matchExpressions:
+            - *envoyNamespace
+            - {key: 'k8s:io.cilium.k8s.policy.serviceaccount', operator: NotIn, values: [mcp]}
+        - matchExpressions: [{key: 'reserved:world', operator: Exists}]
+        - matchExpressions: [{key: 'reserved:world-ipv4', operator: Exists}]
+        - matchExpressions: [{key: 'reserved:world-ipv6', operator: Exists}]
+      toPorts:
+        - ports: &listeners
+            - {port: '10203', protocol: TCP}
+            - {port: '10320', protocol: TCP}
+            - {port: '10567', protocol: TCP}
+            - {port: '10928', protocol: TCP}
+    - fromEntities: [world, host, remote-node, kube-apiserver, ingress, init, health, unmanaged]
+      toPorts:
+        - ports: *listeners

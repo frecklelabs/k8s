@@ -10,6 +10,7 @@ resources:
   - ./certificates.yaml
   - ./gateways.yaml
   - ./mcp-gateway.yaml
+  - ./mcp-egress-listener-policy.yaml
 patches:
   # A required private source prevents reconciling a pin without its address.
   - target:
