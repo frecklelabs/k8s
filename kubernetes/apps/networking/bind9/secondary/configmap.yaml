@@ -81,43 +81,43 @@ data:
     # forged NOTIFY only triggers an authenticated SOA check.
     zone "freckle.services" {
       type secondary;
-      primaries { ${DNS_PRIMARY_IP} port 53 key "freckle-dns-xfr"; };
+      primaries { ${BIND9_TRANSFER_PRIMARY_IP:=${DNS_PRIMARY_IP}} port 53 key "freckle-dns-xfr"; };
       file "freckle.services.db";
       allow-notify { 10.0.0.0/8; 172.16.0.0/12; 192.168.0.0/16; };
     };
     zone "freckle.systems" {
       type secondary;
-      primaries { ${DNS_PRIMARY_IP} port 53 key "freckle-dns-xfr"; };
+      primaries { ${BIND9_TRANSFER_PRIMARY_IP:=${DNS_PRIMARY_IP}} port 53 key "freckle-dns-xfr"; };
       file "freckle.systems.db";
       allow-notify { 10.0.0.0/8; 172.16.0.0/12; 192.168.0.0/16; };
     };
     zone "freckle.media" {
       type secondary;
-      primaries { ${DNS_PRIMARY_IP} port 53 key "freckle-dns-xfr"; };
+      primaries { ${BIND9_TRANSFER_PRIMARY_IP:=${DNS_PRIMARY_IP}} port 53 key "freckle-dns-xfr"; };
       file "freckle.media.db";
       allow-notify { 10.0.0.0/8; 172.16.0.0/12; 192.168.0.0/16; };
     };
     zone "freckle.tools" {
       type secondary;
-      primaries { ${DNS_PRIMARY_IP} port 53 key "freckle-dns-xfr"; };
+      primaries { ${BIND9_TRANSFER_PRIMARY_IP:=${DNS_PRIMARY_IP}} port 53 key "freckle-dns-xfr"; };
       file "freckle.tools.db";
       allow-notify { 10.0.0.0/8; 172.16.0.0/12; 192.168.0.0/16; };
     };
     zone "freckle.network" {
       type secondary;
-      primaries { ${DNS_PRIMARY_IP} port 53 key "freckle-dns-xfr"; };
+      primaries { ${BIND9_TRANSFER_PRIMARY_IP:=${DNS_PRIMARY_IP}} port 53 key "freckle-dns-xfr"; };
       file "freckle.network.db";
       allow-notify { 10.0.0.0/8; 172.16.0.0/12; 192.168.0.0/16; };
     };
     zone "189.10.in-addr.arpa" {
       type secondary;
-      primaries { ${DNS_PRIMARY_IP} port 53 key "freckle-dns-xfr"; };
+      primaries { ${BIND9_TRANSFER_PRIMARY_IP:=${DNS_PRIMARY_IP}} port 53 key "freckle-dns-xfr"; };
       file "189.10.in-addr.arpa.db";
       allow-notify { 10.0.0.0/8; 172.16.0.0/12; 192.168.0.0/16; };
     };
     zone "140.10.in-addr.arpa" {
       type secondary;
-      primaries { ${DNS_PRIMARY_IP} port 53 key "freckle-dns-xfr"; };
+      primaries { ${BIND9_TRANSFER_PRIMARY_IP:=${DNS_PRIMARY_IP}} port 53 key "freckle-dns-xfr"; };
       file "140.10.in-addr.arpa.db";
       allow-notify { 10.0.0.0/8; 172.16.0.0/12; 192.168.0.0/16; };
     };
