@@ -1,8 +1,7 @@
 ---
 # One Backend per MCP server. MCPRoute cannot reference Services in other
 # namespaces, so each server is named here by its cluster-DNS name instead.
-# The `-atlantis` entries are Cluster Mesh global services: the name resolves
-# locally, the endpoints live on atlantis.
+# The `-atlantis` entries use the local Tailscale egress Services.
 # yaml-language-server: $schema=https://k8s-schemas.freckle.systems/gateway.envoyproxy.io/backend_v1alpha1.json
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: Backend
@@ -21,7 +20,7 @@ metadata:
 spec:
   endpoints:
     - fqdn:
-        hostname: mcp-victorialogs-atlantis.observability.svc.cluster.local
+        hostname: vlogs-atlantis-tailnet-egress.ai-mcp.svc.cluster.local
         port: 8080
 ---
 apiVersion: gateway.envoyproxy.io/v1alpha1
@@ -41,7 +40,7 @@ metadata:
 spec:
   endpoints:
     - fqdn:
-        hostname: mcp-victoriametrics-atlantis.observability.svc.cluster.local
+        hostname: vmetrics-atlantis-tailnet-egress.ai-mcp.svc.cluster.local
         port: 8080
 ---
 apiVersion: gateway.envoyproxy.io/v1alpha1
@@ -61,7 +60,7 @@ metadata:
 spec:
   endpoints:
     - fqdn:
-        hostname: mcp-victoriatraces-atlantis.observability.svc.cluster.local
+        hostname: vtraces-atlantis-tailnet-egress.ai-mcp.svc.cluster.local
         port: 8081
 ---
 apiVersion: gateway.envoyproxy.io/v1alpha1
@@ -81,5 +80,5 @@ metadata:
 spec:
   endpoints:
     - fqdn:
-        hostname: flux-operator-mcp-atlantis.flux-system.svc.cluster.local
+        hostname: flux-atlantis-tailnet-egress.ai-mcp.svc.cluster.local
         port: 9090
