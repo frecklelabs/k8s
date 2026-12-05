@@ -25,6 +25,7 @@ resources:
   - ./victoria-traces.yaml
   - ./vm-operator-crds.yaml
   - ./vm-k8s-stack.yaml
+  - ./cnp-victoria-metrics-operator-admission-pod-deny.yaml
   - ./mcp-victorialogs.yaml
   - ./mcp-victoriametrics.yaml
   - ./mcp-victoriatraces.yaml
