@@ -24,3 +24,85 @@ spec:
   interval: 30s
   retryInterval: 1m
   timeout: 5m
+  patches:
+    - patch: |-
+        apiVersion: helm.toolkit.fluxcd.io/v2
+        kind: HelmRelease
+        metadata:
+          name: victoria-logs
+        spec:
+          values:
+            vector:
+              customConfigName: vector-vl-config-kernel-pilot
+              existingConfigMaps:
+                - vector-vl-config-kernel-pilot
+              logLevel: 'info,vector::internal_events::file::source=off'
+              customConfig:
+                sources:
+                  host-kernel:
+                    type: file
+                    include:
+                      - /var/log/kernel.log
+                      - /var/log/kernel.log.1
+                    read_from: end
+                    max_line_bytes: 32768
+                    fingerprint:
+                      strategy: device_and_inode
+                transforms:
+                  host-kernel-pilot-node:
+                    type: filter
+                    inputs:
+                      - host-kernel
+                    condition: '(get_env_var("VECTOR_SELF_NODE_NAME") ?? "") == "atlantis-compute04"'
+                  host-kernel-non-audit:
+                    type: filter
+                    inputs:
+                      - host-kernel-pilot-node
+                    condition: >-
+                      !match(string(.message) ?? "audit:", r'(?i)\b(audit|kauditd|apparmor|avc|seccomp)(\b|_)')
+                  host-kernel-parser:
+                    type: remap
+                    inputs:
+                      - host-kernel-non-audit
+                    drop_on_abort: true
+                    drop_on_error: true
+                    source: |
+                      line = string(.message) ?? ""
+                      parsed, envelope_error = parse_regex(line, r'^kern:\s+[a-z]{1,8}:\s+\[(?P<event_time>[0-9TtZz:+.\-]{20,35})\]:')
+                      if envelope_error != null {
+                        abort
+                      }
+                      event_time, time_error = parse_timestamp(parsed.event_time, format: "%+")
+                      if time_error != null || event_time > now() {
+                        abort
+                      }
+                      . = {
+                        "timestamp": event_time,
+                        "log": line,
+                        "log_source": "host-kernel",
+                        "node": "atlantis-compute04",
+                        "cluster": "${CLUSTER_NAME}",
+                        "timestamp_origin": "event"
+                      }
+                sinks:
+                  host-logs:
+                    type: elasticsearch
+                    inputs:
+                      - host-kernel-parser
+                    api_version: v8
+                    compression: gzip
+                    mode: bulk
+                    healthcheck:
+                      enabled: false
+                    request:
+                      headers:
+                        AccountID: "0"
+                        ProjectID: "0"
+                        VL-Msg-Field: log
+                        VL-Stream-Fields: log_source,cluster,node
+                        VL-Time-Field: timestamp
+      target:
+        group: helm.toolkit.fluxcd.io
+        version: v2
+        kind: HelmRelease
+        name: victoria-logs
