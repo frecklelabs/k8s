@@ -140,25 +140,6 @@ spec:
             inputs:
               - internal_metrics
             address: 0.0.0.0:9090
-          vlogs-0:
-            type: elasticsearch
-            inputs:
-              - parser
-              - audit-parser
-            endpoints:
-              - http://victoria-logs-server-0.victoria-logs-server.observability.svc.cluster.local.:9428/insert/elasticsearch
-            api_version: v8
-            compression: gzip
-            mode: bulk
-            healthcheck:
-              enabled: false
-            request:
-              headers:
-                AccountID: "0"
-                ProjectID: "0"
-                VL-Msg-Field: message,msg,_msg,log.msg,log.message,log
-                VL-Stream-Fields: stream,kubernetes.pod_name,kubernetes.container_name,kubernetes.pod_namespace,log_source
-                VL-Time-Field: timestamp
 
     dashboards:
       enabled: true
