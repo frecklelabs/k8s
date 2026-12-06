@@ -1,24 +1,4 @@
 ---
-apiVersion: v1alpha1
-kind: ResolverConfig
-# Internal DNS (docs/networking/internal-dns.md): den1 has no gateway resolver
-# yet, so nodes use the BIND secondaries directly — atlantis first, fairy across
-# the tunnel as the cold-start fallback. Both answer internal zones
-# authoritatively and forward the rest over DoT.
-nameservers:
-  - address: 10.140.250.53
-  - address: 10.189.250.53
-searchDomains:
-  disableDefault: true
-# Host DNS caching resolver.
-hostDNS:
-  enabled: true
-  # Cilium update "broke" this so disabling it
-  # * https://github.com/cilium/cilium/issues/35153
-  # * https://github.com/siderolabs/talos/pull/9200
-  forwardKubeDNSToHost: false
-  resolveMemberNames: true
----
 # Containerd customization (spegel needs unpacked layers kept)
 apiVersion: v1alpha1
 kind: CRICustomizationConfig
