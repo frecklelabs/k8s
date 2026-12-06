@@ -20,3 +20,18 @@ groups:
           description: >-
             {{ $value }} distinct event times with a libceph V2_BANNER_PREFIX socket close
             in five minutes. Check Ceph connectivity, RBD I/O and udev queue health on this node.
+      - alert: SharedNFSClientTimeouts
+        expr: >-
+          _time:3m {log_source="host-kernel",cluster="${CLUSTER_NAME}",node!=""}
+          timestamp_origin:=event
+          _msg:="nfs: server ${STORAGE_ALERT_NFS_SERVER:=unconfigured.invalid} not responding, still trying"
+          | stats by (cluster) count_uniq(node) as clients
+          | filter clients:>=2
+        keep_firing_for: 17m
+        labels:
+          severity: warning
+        annotations:
+          summary: Shared NFS timeouts — capture server evidence now
+          description: >-
+            At least two distinct nodes logged NFS timeouts within three minutes.
+            This detects a shared symptom, not its cause. ${STORAGE_ALERT_CAPTURE:=Owner capture instructions are not configured.}
