@@ -9,5 +9,6 @@ resources:
   - ./kubevirt-priority-classes.yaml
   - ./cdi-operator.yaml
   - ./cdi-cr.yaml
+  - ./cnp-virt-template-admission-pod-deny.yaml
 components:
   - ../../../../components/flux-post-build-variables
