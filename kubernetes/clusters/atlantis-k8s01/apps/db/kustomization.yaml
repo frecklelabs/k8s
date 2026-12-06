@@ -10,4 +10,5 @@ resources:
   - ./cloudnative-pg.yaml
   - ./dragonfly-operator.yaml
   - ./mariadb-operator.yaml
+  - ./cnp-mariadb-operator-admission-pod-deny.yaml
   - ./mariadb-clusters.yaml
