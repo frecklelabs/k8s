@@ -27,6 +27,7 @@ spec:
           image: docker.io/victoriametrics/vmalert:v1.157.0
           args:
             - -rule=/etc/vmalert/rules.yaml
+            - -configCheckInterval=30s
             - -httpListenAddr=:8880
             - -datasource.url=http://victoria-logs-server:9428
             - -notifier.url=http://vmalertmanager-vm-0.vmalertmanager-vm:9093,http://vmalertmanager-vm-1.vmalertmanager-vm:9093
