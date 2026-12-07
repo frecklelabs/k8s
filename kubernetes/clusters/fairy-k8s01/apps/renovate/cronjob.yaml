@@ -46,7 +46,7 @@ spec:
               type: RuntimeDefault
           containers:
             - name: renovate
-              image: ghcr.io/renovatebot/renovate:45.18.1@sha256:7733761ddb065b2eb175b7c0e1a77b9b5fe98e0a2bdeec309a86174514187f0d
+              image: ghcr.io/renovatebot/renovate:45.18.2@sha256:0b47d9ba842fca93cef9e66abec3dec0c4b40dbf0743584563064fe2d15af7f0
               command: ["/usr/local/sbin/renovate-entrypoint.sh"]
               args: ["node", "/config/run.mjs"]
               env:
