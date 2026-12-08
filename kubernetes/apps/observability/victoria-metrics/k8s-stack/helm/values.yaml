@@ -377,6 +377,29 @@ defaultDashboards:
   enabled: true
   grafanaOperator:
     enabled: true
+  dashboards:
+    apiserver: {enabled: true}
+    k8s-resources-cluster: {enabled: true}
+    k8s-resources-multicluster: {enabled: true}
+    k8s-resources-namespace: {enabled: true}
+    k8s-resources-node: {enabled: true}
+    k8s-resources-nodes-overview: {enabled: true}
+    k8s-resources-pod: {enabled: true}
+    k8s-resources-windows-cluster: {enabled: true}
+    k8s-resources-windows-namespace: {enabled: true}
+    k8s-resources-windows-pod: {enabled: true}
+    k8s-resources-workload: {enabled: true}
+    k8s-resources-workloads-namespace: {enabled: true}
+    k8s-windows-cluster-rsrc-use: {enabled: true}
+    k8s-windows-node-rsrc-use: {enabled: true}
+    node-cluster-rsrc-use: {enabled: true}
+    node-rsrc-use: {enabled: true}
+    nodes: {enabled: true}
+    nodes-aix: {enabled: true}
+    nodes-darwin: {enabled: true}
+    persistentvolumesusage: {enabled: true}
+    prometheus: {enabled: true}
+    prometheus-remote-write: {enabled: true}
 
 grafana:
   enabled: false
@@ -603,6 +626,7 @@ kubelet:
           replacement: kubelet
 
 prometheus-node-exporter:
+  defaultArgs: []
   extraArgs:
     # node_exporter >= 1.12 reads the new cpuinfo_avg_freq sysfs attribute,
     # which on the DGX Sparks (arm64, cppc_cpufreq, kernel 6.18) sometimes
