@@ -61,15 +61,74 @@ spec:
               - op: replace
                 path: /spec/groups/0/rules/1/for
                 value: 30m
+              # Manager targets can overlap in lookback. Count daemons, not
+              # scrape targets; use the newest status, with down winning ties.
+              - op: test
+                path: /spec/groups/1/rules/0/alert
+                value: CephMonDownQuorumAtRisk
+              - op: replace
+                path: /spec/groups/1/rules/0/expr
+                value: |
+                  WITH (
+                    ts = timestamp(ceph_mon_quorum_status),
+                    quorum = min by (cluster, ceph_daemon) (ceph_mon_quorum_status and (ts == on (cluster, ceph_daemon) group_left max by (cluster, ceph_daemon) (ts))),
+                    total = count by (cluster) (group by (cluster, ceph_daemon) (quorum or on (cluster, ceph_daemon) ceph_mon_metadata)),
+                  )
+                  (max by (cluster) (ceph_health_detail{name="MON_DOWN"}) == 1)
+                    and on (cluster) (sum by (cluster) (quorum) <= floor(total / 2) + 1)
+              - op: replace
+                path: /spec/groups/1/rules/0/annotations/description
+                value: &mon_down_description >-
+                  Monitors reported out of quorum:
+                  {{- range printf "WITH (status = ceph_mon_quorum_status{cluster=%q}, ts = timestamp(status),
+                  down = min by (cluster, ceph_daemon) (status and (ts == on (cluster, ceph_daemon) group_left max by (cluster, ceph_daemon) (ts))) == 0,
+                  hosts = group by (cluster, ceph_daemon, hostname) (ceph_mon_metadata{cluster=%q,hostname!=\"\"}),
+                  unique = hosts and on (cluster, ceph_daemon) (count by (cluster, ceph_daemon) (hosts) == 1))
+                  (down * on (cluster, ceph_daemon) group_left(hostname) unique) or on (cluster, ceph_daemon) down" .Labels.cluster .Labels.cluster | query }}
+                  {{- printf "\n- %s" .Labels.ceph_daemon }}{{ with .Labels.hostname }} on {{ . }}{{ else }} (host unknown){{ end }}
+                  {{- else }} no per-monitor status available.{{ end }}
               - op: test
                 path: /spec/groups/1/rules/1/alert
                 value: CephMonDown
+              - op: replace
+                path: /spec/groups/1/rules/1/expr
+                value: |
+                  WITH (
+                    ts = timestamp(ceph_mon_quorum_status),
+                    quorum = min by (cluster, ceph_daemon) (ceph_mon_quorum_status and (ts == on (cluster, ceph_daemon) group_left max by (cluster, ceph_daemon) (ts))),
+                    total = count by (cluster) (group by (cluster, ceph_daemon) (quorum or on (cluster, ceph_daemon) ceph_mon_metadata)),
+                  )
+                  count by (cluster) (quorum == 0) <= total - (floor(total / 2) + 1)
+              - op: replace
+                path: /spec/groups/1/rules/1/annotations/description
+                value: *mon_down_description
               - op: replace
                 path: /spec/groups/1/rules/1/for
                 value: 30m
               - op: test
                 path: /spec/groups/2/rules/0/alert
                 value: CephOSDDownHigh
+              - op: replace
+                path: /spec/groups/2/rules/0/expr
+                value: |
+                  WITH (
+                    ts = timestamp(ceph_osd_up),
+                    status = min by (cluster, ceph_daemon) (ceph_osd_up and (ts == on (cluster, ceph_daemon) group_left max by (cluster, ceph_daemon) (ts))),
+                  )
+                  count by (cluster) (status == 0) / count by (cluster) (status) * 100 >= 10
+              # Hostname is optional: conflicting or missing metadata must
+              # not suppress a daemon or pick an arbitrary host.
+              - op: replace
+                path: /spec/groups/2/rules/0/annotations/description
+                value: &osd_down_description >-
+                  OSDs reported down:
+                  {{- range printf "WITH (status = ceph_osd_up{cluster=%q}, ts = timestamp(status),
+                  down = min by (cluster, ceph_daemon) (status and (ts == on (cluster, ceph_daemon) group_left max by (cluster, ceph_daemon) (ts))) == 0,
+                  hosts = group by (cluster, ceph_daemon, hostname) (ceph_osd_metadata{cluster=%q,hostname!=\"\"}),
+                  unique = hosts and on (cluster, ceph_daemon) (count by (cluster, ceph_daemon) (hosts) == 1))
+                  (down * on (cluster, ceph_daemon) group_left(hostname) unique) or on (cluster, ceph_daemon) down" .Labels.cluster .Labels.cluster | query }}
+                  {{- printf "\n- %s" .Labels.ceph_daemon }}{{ with .Labels.hostname }} on {{ . }}{{ else }} (host unknown){{ end }}
+                  {{- else }} no per-OSD status available.{{ end }}
               - op: add
                 path: /spec/groups/2/rules/0/for
                 value: 30m
@@ -77,14 +136,40 @@ spec:
                 path: /spec/groups/2/rules/1/alert
                 value: CephOSDHostDown
               - op: replace
+                path: /spec/groups/2/rules/1/expr
+                value: max by (cluster) (ceph_health_detail{name="OSD_HOST_DOWN"}) == 1
+              - op: replace
+                path: /spec/groups/2/rules/1/annotations/description
+                value: *osd_down_description
+              - op: replace
                 path: /spec/groups/2/rules/1/for
                 value: 30m
               - op: test
                 path: /spec/groups/2/rules/2/alert
                 value: CephOSDDown
               - op: replace
+                path: /spec/groups/2/rules/2/expr
+                value: max by (cluster) (ceph_health_detail{name="OSD_DOWN"}) == 1
+              - op: replace
+                path: /spec/groups/2/rules/2/annotations/description
+                value: *osd_down_description
+              - op: replace
                 path: /spec/groups/2/rules/2/for
                 value: 30m
+              - op: test
+                path: /spec/groups/2/rules/13/alert
+                value: CephOSDFlapping
+              - op: replace
+                path: /spec/groups/2/rules/13/expr
+                value: max by (cluster, ceph_daemon) (rate(ceph_osd_up[5m])) * 60 > 1
+              - op: replace
+                path: /spec/groups/2/rules/13/annotations/description
+                value: >-
+                  OSD {{ $labels.ceph_daemon }}
+                  {{- range printf "WITH (hosts = group by (hostname) (ceph_osd_metadata{cluster=%q,ceph_daemon=%q,hostname!=\"\"})) hosts and on () (count(hosts) == 1)" $labels.cluster $labels.ceph_daemon | query }}
+                  {{- printf " on %s" .Labels.hostname }}{{ else }} (host unknown){{ end }}
+                  is flapping ({{ $value | humanize }} per minute over the last 5 minutes).
+                  Check network latency, packet loss and MTU on the affected hosts.
               - op: test
                 path: /spec/groups/5/rules/1/alert
                 value: CephPGsUnclean
