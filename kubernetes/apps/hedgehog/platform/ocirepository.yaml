@@ -27,6 +27,6 @@ spec:
   interval: 5m
   url: oci://ghcr.io/frecklelabs/hedgehog-manifests
   ref:
-    tag: main-20261209T032857Z-d79fc69 # {"$imagepolicy": "flux-system:hedgehog:tag"}
+    tag: main-20261209T043336Z-31ff9d8 # {"$imagepolicy": "flux-system:hedgehog:tag"}
   secretRef:
     name: ghcr-login-secret
