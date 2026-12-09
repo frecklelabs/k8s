@@ -88,6 +88,7 @@
         'kubernetes/apps/hedgehog/queue/pre-upgrade-save.yaml',
         'kubernetes/apps/mealie-file-check/scratch.yaml',
         'kubernetes/apps/nautobot/queue/pre-upgrade-save.yaml',
+        'kubernetes/clusters/atlantis-k8s01/apps/media/promptbook-restore-check.yaml',
       ],
       enabled: false,
     },
