@@ -74,6 +74,13 @@
       enabled: false,
     },
     {
+      description: 'Update one-shot egress canary images with a deliberate Job revision; their pod templates are immutable.',
+      matchDatasources: ['docker'],
+      matchFileNames: ['kubernetes/clusters/fairy-k8s01/apps/agent-reviewer-system/probe.yaml'],
+      matchPackageNames: ['mirror.gcr.io/curlimages/curl'],
+      enabled: false,
+    },
+    {
       // CRD minor and major upgrades need a Cilium and Envoy Gateway
       // compatibility review before merging.
       matchDepNames: ['kubernetes-sigs/gateway-api'],
