@@ -81,6 +81,17 @@
       automerge: false,
     },
     {
+      // The v1.8.0 CRD chart exceeds Helm's release Secret size limit.
+      // Hold both charts until the in-place CRD upgrade and rollback are verified.
+      matchManagers: ['flux'],
+      matchDatasources: ['docker'],
+      matchFileNames: [
+        'kubernetes/apps/ai/mcp/agentgateway-crds/ocirepository.yaml',
+        'kubernetes/apps/ai/mcp/agentgateway/ocirepository.yaml',
+      ],
+      enabled: false,
+    },
+    {
       // These fixed one-shot recovery Jobs preserve evidence from a specific run.
       // Image changes mutate immutable pod templates; recreating the Jobs could
       // rerun data-saving commands. Keep changes deliberate and manually reviewed.
