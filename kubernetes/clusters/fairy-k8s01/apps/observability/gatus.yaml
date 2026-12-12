@@ -27,6 +27,49 @@ spec:
       - kind: Secret
         name: namespace-post-build-secrets
         optional: true
+  patches:
+    - target:
+        kind: ConfigMap
+        name: gatus-configmap
+      patch: |-
+        - op: add
+          path: /data/flux-receiver.yaml
+          value: |
+            endpoints:
+              - name: flux-webhook-receiver
+                group: internal
+                url: http://webhook-receiver.flux-system.svc.cluster.local/hook/gatus-listener-probe
+                interval: 1m
+                conditions:
+                  - "[STATUS] == 404"
+    - target:
+        kind: HelmRelease
+        name: gatus
+      patch: |-
+        - op: add
+          path: /spec/values/persistence/config-file/globalMounts/-
+          value:
+            path: /config/flux-receiver.yaml
+            subPath: flux-receiver.yaml
+            readOnly: true
+    - target:
+        kind: PrometheusRule
+        name: gatus-rules
+      patch: |-
+        - op: add
+          path: /spec/groups/-
+          value:
+            name: gatus.flux-receiver.rules
+            rules:
+              - alert: GatusFluxReceiverProbeUnhealthy
+                expr: |
+                  (max(gatus_results_endpoint_success{group="internal",name="flux-webhook-receiver"}) == 0)
+                  or (vector(1) unless (sum(increase(gatus_results_total{group="internal",name="flux-webhook-receiver"}[5m])) > 0))
+                for: 5m
+                labels:
+                  severity: critical
+                annotations:
+                  summary: The Flux receiver listener probe is failing or not reporting fresh results
   prune: true
   sourceRef:
     kind: GitRepository
