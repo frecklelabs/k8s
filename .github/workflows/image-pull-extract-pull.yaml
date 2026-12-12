@@ -221,6 +221,8 @@ jobs:
           sparse-checkout: scripts
 
       - name: Install talosctl
+        timeout-minutes: 3
+        shell: bash
         run: curl -fsSL https://talos.dev/install | sh
 
       # Talos pulls the variant for the target node's platform, and NODE is the
