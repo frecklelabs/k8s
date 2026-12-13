@@ -89,9 +89,9 @@ spec:
                 # NAS can write back so dirty pages don't pile up in the pod.
                 - --transfers=4
                 - --multi-thread-streams=0
-                - --bwlimit=64M
+                - --bwlimit=32M
                 - --stats-one-line
-                - --stats=0
+                - --stats=30s
                 - --log-level=INFO
               env:
                 - name: RCLONE_CONFIG_RGW_TYPE
@@ -125,13 +125,9 @@ spec:
                 readOnlyRootFilesystem: true
                 capabilities:
                   drop: [ALL]
-              # Memory here tracks bytes written, not rclone's buffers: NFS
-              # has no per-cgroup writeback throttling, so dirty pages of a
-              # large base backup are charged to this container until the
-              # memcg OOMs. Unpaced 8-transfer runs on the pg-18a base
-              # backups were OOMKilled ~5 s in at 512Mi and ~15-20 s in at
-              # 2Gi (C-2174, C-2424). The rate cap in args is the fix; the
-              # 2Gi limit is headroom.
+              # NFS writeback can exhaust the cgroup during a base copy even
+              # if rclone's own RSS stays low. Pace writes at the source
+              # rather than relying on a higher memory limit (C-6203).
               resources:
                 requests:
                   cpu: 50m
