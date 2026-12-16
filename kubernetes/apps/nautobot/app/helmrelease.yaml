@@ -75,7 +75,7 @@ spec:
       image:
         registry: ghcr.io
         repository: nautobot/nautobot
-        tag: "3.2.11@sha256:7dead5f21f49a93c61a38283ce741a4025e7a1ddc2ee24ea978e7445ac0ceb59"
+        tag: "3.3.0@sha256:f4d17f6b9adcbca06758700a8cd7a7820a1c348616c8bba5d0eeb5a23eee37ed"
 
       # Single web replica for a homelab DCIM; Celery worker + beat run as
       # their own deployments (chart defaults). Uploaded media (device-type
