@@ -61,7 +61,7 @@ jobs:
       # nor `origin/main` exists, so flate hard-errors resolving the base.
       # Empty base restores `get`'s default full-tree behavior.
       - name: Setup flate
-        uses: home-operations/flate/action@2e5aa3f729477baa631486ce9b92a5df197286c2 # main
+        uses: home-operations/flate/action@e0c48970290c38c0f368cf201fa1033aaa08d7d1 # main
         with:
           base: ""
           version: "0.6.5"

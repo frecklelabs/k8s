@@ -72,7 +72,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: python3 scripts/test-image-pull-retry.py
       - run: python3 scripts/test-private-image-pull.py
-      - uses: home-operations/flate/action@2e5aa3f729477baa631486ce9b92a5df197286c2 # main
+      - uses: home-operations/flate/action@e0c48970290c38c0f368cf201fa1033aaa08d7d1 # main
         with:
           base: ""
           version: "0.6.5"
