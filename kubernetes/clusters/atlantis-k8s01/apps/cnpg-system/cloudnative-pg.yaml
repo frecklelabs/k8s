@@ -15,6 +15,8 @@ spec:
     - name: onepassword-stores
       namespace: external-secrets
   path: ./kubernetes/apps/database/cloudnative-pg/app
+  components:
+    - ../atlantis
   targetNamespace: *namespace
   sourceRef:
     kind: GitRepository
