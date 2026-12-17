@@ -43,7 +43,7 @@ spec:
             # readalouds are written next to the source EPUB.
             image:
               repository: registry.gitlab.com/storyteller-platform/storyteller
-              tag: latest@sha256:034afa2001d2f6dc0eb7cd615aa269dfdfd01ec3b1c2c18af85b8b339eac63ed
+              tag: latest@sha256:470311d6f2a1a447f6563e6f8b9711f4586ecc487184c513ac48cead8c6c1f50
             env:
               TZ: America/Chicago
               FORCE_USER_SETTING: "1"
