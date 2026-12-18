@@ -162,7 +162,7 @@ jobs:
               --no-progress > "rendered/${CLUSTER}.yaml" 2> flate.err || rc=$?
             cat flate.err
             [ "${rc}" -eq 0 ] && break
-            transient='timed out|timeout|connection reset|connection refused|TLS handshake|unexpected EOF|50[0-9] |429 |Too Many Requests|no such host'
+            transient='timed out|timeout|connection reset|connection refused|TLS handshake|unexpected EOF|50[0-9] |429 |status code (429|50[0-9]|522)([ :]|$)|Too Many Requests|no such host'
             if [ "${attempt}" -eq 3 ] || ! grep '✗' flate.err | grep -qE "${transient}"; then
               {
                 echo "## Render failed: ${CLUSTER}"
