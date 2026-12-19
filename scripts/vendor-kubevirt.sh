@@ -50,7 +50,7 @@ trap 'rm -rf "${WORK}"' EXIT
 # postUpgradeTask installs mise. mise runs from ${WORK}, away from the repo's
 # mise.toml, which Renovate's checkout has not trusted.
 # renovate: datasource=github-releases depName=mikefarah/yq
-YQ_VERSION=v4.54.3
+YQ_VERSION=v4.55.1
 if command -v mise >/dev/null; then
   yq() { (cd "${WORK}" && mise exec "aqua:mikefarah/yq@${YQ_VERSION#v}" -- yq "$@"); }
 elif ! command -v yq >/dev/null; then
