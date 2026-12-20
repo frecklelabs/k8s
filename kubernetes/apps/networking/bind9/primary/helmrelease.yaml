@@ -45,6 +45,11 @@ spec:
             env:
               DNS_SECONDARY_FAIRY_IP: ${DNS_SECONDARY_FAIRY_IP}
               DNS_SECONDARY_ATLANTIS_IP: ${DNS_SECONDARY_ATLANTIS_IP}
+            resources:
+              requests:
+                memory: 32Mi
+              limits:
+                memory: 128Mi
             securityContext: &sc
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true
