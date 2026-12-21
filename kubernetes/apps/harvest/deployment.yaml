@@ -35,7 +35,7 @@ spec:
         - name: harvest
           # Image tag is rewritten by Flux image-automation (ImagePolicy
           # flux-system:harvest selects the newest main-<ts>-<sha> build).
-          image: ghcr.io/nicolerenee/harvest:main-20261221T213449Z-37e8e08 # {"$imagepolicy": "flux-system:harvest"}
+          image: ghcr.io/nicolerenee/harvest:main-20261221T213923Z-6666636 # {"$imagepolicy": "flux-system:harvest"}
           ports:
             - name: http
               containerPort: 8080
