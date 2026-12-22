@@ -84,6 +84,7 @@ spec:
                 - rgw:$(BUCKET_NAME)
                 - /mirror
                 - --fast-list
+                - --use-server-modtime
                 # Pace writes to the NFS mirror (see the resources comment):
                 # fewer parallel files, one stream per file, and a rate the
                 # NAS can write back so dirty pages don't pile up in the pod.
