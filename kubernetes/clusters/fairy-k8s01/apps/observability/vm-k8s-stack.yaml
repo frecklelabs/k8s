@@ -98,6 +98,12 @@ spec:
                           - name: udev-textfile
                             mountPath: /textfile
           values:
+            vmsingle:
+              spec:
+                storage:
+                  resources:
+                    requests:
+                      storage: 150Gi
             kube-state-metrics:
               rbac:
                 extraRules:
