@@ -113,7 +113,7 @@ spec:
           - name: vllm
             # Upstream vLLM 0.32.0 (multi-arch index digest; see header for the
             # v0.24.0 history). Loads from the local NVMe cache.
-            image: mirror.gcr.io/vllm/vllm-openai:v0.34.0@sha256:20fdb089454afbb324efa4110a2c025ff7b27cc1a086e07aa580b18df8ad1ce1
+            image: mirror.gcr.io/vllm/vllm-openai:v0.36.0@sha256:690e6f539ad5745f0637f6eb0aff180733778e80c3a15fbed66952b131456aa2
             command:
               - bash
               - -c
@@ -298,7 +298,7 @@ spec:
         containers:
           - name: vllm
             # Same image as the leader. Digest-pinned.
-            image: mirror.gcr.io/vllm/vllm-openai:v0.34.0@sha256:20fdb089454afbb324efa4110a2c025ff7b27cc1a086e07aa580b18df8ad1ce1
+            image: mirror.gcr.io/vllm/vllm-openai:v0.36.0@sha256:690e6f539ad5745f0637f6eb0aff180733778e80c3a15fbed66952b131456aa2
             command:
               - bash
               - -c
