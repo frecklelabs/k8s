@@ -26,7 +26,7 @@ spec:
     spec:
       containers:
         - name: server
-          image: ghcr.io/taylorwilsdon/google_workspace_mcp:2.9.0@sha256:bb6b7634e6258c64e1c8d4df7c304315575d5d21f6e240c5c9a323b0805f6ca0
+          image: ghcr.io/taylorwilsdon/google_workspace_mcp:2.11.2@sha256:cc9c2b0edf0c9a86efc7c5a821277eb1bbcc9fd802561a7e07eaab1f5526e5d2
           ports:
             - containerPort: 8000
               name: http
