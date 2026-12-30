@@ -101,3 +101,26 @@ spec:
               certificateRefs:
                 - kind: Secret
                   name: games-tls
+
+    # Restrict the freckle.family apex to family-app routes without changing existing listeners.
+    - target:
+        kind: Gateway
+        name: tailnet
+      patch: |-
+        - op: add
+          path: /spec/listeners/-
+          value:
+            name: https-family
+            protocol: HTTPS
+            port: 443
+            hostname: freckle.family
+            allowedRoutes:
+              namespaces:
+                from: Selector
+                selector:
+                  matchLabels:
+                    kubernetes.io/metadata.name: family-app
+            tls:
+              certificateRefs:
+                - kind: Secret
+                  name: family-tls
