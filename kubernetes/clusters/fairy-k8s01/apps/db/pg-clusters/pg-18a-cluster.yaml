@@ -146,6 +146,18 @@ spec:
         login: true
         passwordSecret:
           name: accession-db-role
+      # Its secret and Database CR are in the private repo (apps/db/family-app).
+      - name: family_app
+        ensure: present
+        login: true
+        superuser: false
+        bypassrls: false
+        createdb: false
+        createrole: false
+        replication: false
+        connectionLimit: 30
+        passwordSecret:
+          name: family-app-db-role
       # Read-only reporting role for bookorbit-stats: it owns nothing and
       # gets column-level SELECT grants in BookOrbit's database from its own
       # job (the private repo holds its secret and grants).
