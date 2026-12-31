@@ -223,7 +223,33 @@ jobs:
       - name: Install talosctl
         timeout-minutes: 3
         shell: bash
-        run: curl -fsSL https://talos.dev/install | sh
+        # The upstream installer is one curl of ~160 MB with no stall detection,
+        # so a single dead connection used up the whole step timeout and dropped
+        # the PR from the merge queue. Give up on a stalled transfer after 15s
+        # and resume it; the checksum covers the reassembled file.
+        run: |
+          set -euo pipefail
+          base=https://github.com/siderolabs/talos/releases/latest/download
+          file=talosctl-linux-amd64
+          dir=$(mktemp -d "${RUNNER_TEMP}/talosctl.XXXXXX")
+          cd "${dir}"
+          fetch() {
+            local n
+            for n in 1 2 3 4 5 6; do
+              curl -fsSL --connect-timeout 10 --speed-limit 500000 --speed-time 15 \
+                --continue-at - --output "$1" "${base}/$1" && return 0
+              echo "download of $1 failed or stalled (attempt ${n})"
+              sleep 2
+            done
+            return 1
+          }
+          fetch sha256sum.txt
+          fetch "${file}"
+          awk -v f="${file}" '$2 == f' sha256sum.txt > expected.txt
+          test -s expected.txt
+          sha256sum --check --strict expected.txt
+          install -m 0755 "${file}" talosctl
+          echo "${dir}" >> "${GITHUB_PATH}"
 
       # Talos pulls the variant for the target node's platform, and NODE is the
       # runner's own (amd64) node. The vLLM images (~10 GB) only run on the
