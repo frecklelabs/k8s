@@ -31,9 +31,6 @@ spec:
   values:
     config:
       repo: github://frecklelabs/k8s
-      # Two renders at a time, not the automatic four: a chart upgrade re-renders
-      # every open PR at once, and four large ones together exceed the memory limit.
-      maxDiffConcurrency: 2
       # The cluster's Flux entry point. Paths inside our Kustomizations are
       # root-relative (`./kubernetes/apps/...`) and still resolve correctly —
       # flate resolves them from the git root, not from this directory.
@@ -57,13 +54,13 @@ spec:
     # We route with Gateway API, not Ingress — see httproute.yaml.
     ingress:
       enabled: false
-    # The chart default (1Gi limit) is too small for this repo, and 2Gi was too
-    # after 0.7.3: re-rendering 46 stale PRs OOM-killed it six times on each
-    # cluster on 2026-12-30. It idles around 300-600Mi.
+    # The chart default (1Gi limit) is too small for this repo: a render cycle
+    # peaks just over 1Gi on both clusters (atlantis OOM-looped from
+    # 2026-10-31 03:55Z, fairy restarted 16 times) and idles around 600Mi.
     # GOMEMLIMIT follows the limit (90%), so the GC gets the headroom too.
     resources:
       requests:
         cpu: 50m
         memory: 768Mi
       limits:
-        memory: 4Gi
+        memory: 2Gi
