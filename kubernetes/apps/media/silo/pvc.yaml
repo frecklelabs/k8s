@@ -42,3 +42,19 @@ spec:
   resources:
     requests:
       storage: 20Gi
+---
+# Database dump taken just before the v0.24.2 upgrade, whose migrations cannot
+# be reversed in place.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: silo-db-backup-5
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  accessModes:
+  - ReadWriteOnce
+  storageClassName: truenas-nfs-backup
+  resources:
+    requests:
+      storage: 20Gi
