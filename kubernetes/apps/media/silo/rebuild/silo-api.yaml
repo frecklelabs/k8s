@@ -27,8 +27,9 @@ spec:
       api:
         type: deployment
         replicas: 2
-        # v0.24 needs every older API server stopped before a new one starts.
-        strategy: Recreate
+        # Some releases need every older API server stopped before a new one
+        # starts; check the upgrade notes and use Recreate for those.
+        strategy: RollingUpdate
         revisionHistoryLimit: 2
         containers:
           app:
@@ -116,6 +117,9 @@ spec:
                   timeoutSeconds: 10
                   periodSeconds: 10
                   failureThreshold: 12
+        rollingUpdate:
+          maxUnavailable: 0
+          maxSurge: 1
     defaultPodOptions:
       automountServiceAccountToken: false
       enableServiceLinks: false
