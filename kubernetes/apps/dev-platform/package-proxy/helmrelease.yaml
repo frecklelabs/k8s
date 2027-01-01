@@ -40,7 +40,7 @@ spec:
         maxSurge: 1
     image:
       repository: ghcr.io/git-pkgs/proxy
-      tag: 0.13.0@sha256:a393a0e8c66c02c1ba012078d6b02cacef168478ac4806e2a585827550dd4ca9
+      tag: 0.13.1@sha256:5407b68412766e6316a6dd9c489623021c9f8a13c56378edc6ec4c51dba7c234
     persistence:
       enabled: false
     tmpDir:
