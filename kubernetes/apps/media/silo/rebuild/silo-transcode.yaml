@@ -33,7 +33,7 @@ spec:
           app:
             image:
               repository: ghcr.io/silo-server/silo-server
-              tag: build-2213@sha256:2a242495855cf002fda78ddbd308d34013595b333a6469cf07ab971f3b8ae309
+              tag: 0.24.2@sha256:7b45bff83edfee9b031a27f68947638006f8f93eac42cb4c4eb508cd7a622e25
             command:
               - /bin/sh
               - -ec
@@ -48,35 +48,22 @@ spec:
                 [ "$found" -eq 1 ] || exit 1
                 exec /usr/local/bin/silo
             env:
-              POSTGRES_TUNE: 'off'
-              SILO_SEARCH_PROVIDER: postgres
               SILO_PLUGIN_CACHE_DIR: /config/silo/plugins
-              SILO_MIGRATE_TIMEOUT: 60m
-              SILO_MIGRATION_WAIT: 60m
               SILO_NET_TCP_CONGESTION: 'off'
               SILO_NET_TCP_SEND_BUFFER: 'off'
               TMPDIR: /tmp
               HOME: /tmp
               TZ: America/Chicago
-              DATABASE_URL:
-                valueFrom:
-                  secretKeyRef:
-                    name: silo-split-secrets
-                    key: DATABASE_URL
-              REDIS_URL:
-                valueFrom:
-                  secretKeyRef:
-                    name: silo-split-secrets
-                    key: REDIS_URL
-              SECRET_KEY:
-                valueFrom:
-                  secretKeyRef:
-                    name: silo-split-secrets
-                    key: SECRET_KEY
               MODE: transcode
               PORT: '8082'
-              NODE_NAME: silo-transcode
-              NODE_URL: http://silo-transcode.media.svc.cluster.local:8082
+              # The node holds no database, Redis or SECRET_KEY access; the API
+              # finds its row (name, URL) from the key.
+              SILO_CORE_URL: http://silo-api-app.media.svc.cluster.local:8080
+              SILO_NODE_KEY:
+                valueFrom:
+                  secretKeyRef:
+                    name: silo-node-secrets
+                    key: SILO_NODE_KEY
               SILO_NODE_DRAIN_TIMEOUT: 10m
             ports:
               - name: http

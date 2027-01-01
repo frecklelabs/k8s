@@ -8,6 +8,7 @@ resources:
   - pdb.yaml
   - broker-dragonfly.yaml
   - broker-externalsecret.yaml
+  - node-externalsecret.yaml
   - broker-serviceaccount.yaml
   - httproute.yaml
   - ingress-api.yaml

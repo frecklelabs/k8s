@@ -11,6 +11,14 @@ spec:
   policyTypes:
     - Ingress
   ingress:
+    # The transcode node reads its configuration and source grants from the API.
+    - from:
+        - podSelector:
+            matchLabels:
+              silo.freckle.systems/role: transcode
+      ports:
+        - protocol: TCP
+          port: 8080
     - from:
         - namespaceSelector:
             matchLabels:
