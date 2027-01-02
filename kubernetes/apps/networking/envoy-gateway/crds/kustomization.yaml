@@ -6,11 +6,9 @@
 # the gateway-api Flux KS — so the chart's whole crds/ dir is skipped
 # and we apply just the envoy-proxy CRDs here.
 #
-# When bumping the chart version, regenerate by:
-#   helm pull oci://mirror.gcr.io/envoyproxy/gateway-helm --version <tag> -d /tmp
-#   tar -xzf /tmp/gateway-helm-<tag>.tgz -C /tmp
-#   cp /tmp/gateway-helm/charts/crds/crds/generated/*.yaml \
-#      kubernetes/apps/networking/envoy-gateway/crds/
+# When bumping the chart version, change TAG and DIGEST in
+# scripts/vendor-envoy-gateway-crds.sh and re-run it. CI checks the files
+# against that tag.
 # yaml-language-server: $schema=https://www.schemastore.org/kustomization.json
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
