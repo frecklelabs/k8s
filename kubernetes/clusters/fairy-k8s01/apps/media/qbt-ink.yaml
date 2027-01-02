@@ -56,7 +56,7 @@ spec:
         - op: replace
           path: /spec/values/controllers/qbittorrent/containers/app/image/tag
           # renovate: datasource=docker depName=ghcr.io/home-operations/qbittorrent
-          value: 5.3.1@sha256:fcdbc4ac4a66d8c205ac67e4fe1b578158aaee0a50369c3d04918977f4f359c4
+          value: 5.3.2@sha256:521b3d7d413eef94113ae9fde15c7589fc83480754a279d2da87d45b4d8b53f3
     - target:
         kind: HelmRelease
       patch: |-
