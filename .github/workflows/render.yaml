@@ -64,6 +64,7 @@ jobs:
             fi
             if git diff --quiet --no-ext-diff --no-renames "${BASE_SHA}" "${GITHUB_SHA}" -- \
                 kubernetes/apps/networking/gateway-api/ scripts/vendor-gateway-api-crds.sh \
+                kubernetes/apps/networking/envoy-gateway/crds/ scripts/vendor-envoy-gateway-crds.sh \
                 .github/workflows/vendored-crds-check.yaml .github/workflows/render.yaml; then
               gateway_api=false
             fi
