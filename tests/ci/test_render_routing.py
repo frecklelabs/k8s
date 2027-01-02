@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise the workflow's routing shell against synthetic Git commits (PyYAML required)."""
+"""Exercise the Render workflow shell with synthetic inputs (PyYAML required)."""
 
 import os
 from pathlib import Path
@@ -110,6 +110,46 @@ class RenderRouting(unittest.TestCase):
 
     def test_main_push_only_renders_without_checkout(self):
         self.assertEqual(self.route('push', self.root), ['render=true', 'gateway_api=false'])
+
+
+class RenderRetry(unittest.TestCase):
+    def test_render_retry(self):
+        render = next(step['run'] for step in WORKFLOW['jobs']['render']['steps']
+                      if step.get('name') == 'Render')
+        mock = '''
+flate() {
+    calls=$((calls + 1))
+    if [ "$calls" -le "$FAILURES" ]; then
+        printf 'kind: Partial\\n'
+        printf '✗ OCIRepository chart resolve: HEAD: response status code %s:\\n' "$STATUS" >&2
+        return 1
+    fi
+    printf 'kind: Complete\\n'
+}
+sleep() { echo "backoff $1"; }
+calls=0
+'''
+        for status, failures, expected_code, backoffs in [
+            (522, 1, 0, ['backoff 10']),
+            (522, 3, 1, ['backoff 10', 'backoff 20']),
+            (503, 1, 0, ['backoff 10']),
+            (429, 1, 0, ['backoff 10']),
+            (404, 1, 1, []),
+        ]:
+            with self.subTest(status=status, failures=failures), tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                (root / 'mise.toml').write_text('kubectl = "1.36.0"\n')
+                env = dict(os.environ, CLUSTER='fixture', STATUS=str(status),
+                           FAILURES=str(failures), GITHUB_STEP_SUMMARY=str(root / 'summary'))
+                result = subprocess.run(['bash', '-e', '-c', mock + render], cwd=root,
+                                        env=env, text=True, capture_output=True)
+                self.assertEqual(result.returncode, expected_code, result.stdout + result.stderr)
+                self.assertEqual([line for line in result.stdout.splitlines()
+                                  if line.startswith('backoff ')], backoffs)
+                if expected_code == 0:
+                    self.assertEqual((root / 'rendered/fixture.yaml').read_text(), 'kind: Complete\n')
+                else:
+                    self.assertIn('Render failed:', (root / 'summary').read_text())
 
 
 if __name__ == '__main__':
