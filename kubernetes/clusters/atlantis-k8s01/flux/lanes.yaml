@@ -1,0 +1,13 @@
+---
+# The lanes operators (frecklelabs/lanes) run on fairy-k8s01. On this cluster
+# they only need an account to act as; nothing runs here. The account lives in
+# the private repo; the namespace is created here, as on fairy-k8s01.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: lanes
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/warn: restricted
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
