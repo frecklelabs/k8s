@@ -38,6 +38,10 @@ trap 'rm -rf "${WORK}"' EXIT
 helm pull "${CHART}@${DIGEST}" --untar --untardir "${WORK}" >/dev/null
 SRC="${WORK}/gateway-helm/charts/crds/crds/generated"
 
+# The pull goes by digest, so make sure it is the chart TAG names.
+grep -qx "version: ${TAG}" "${WORK}/gateway-helm/Chart.yaml" ||
+  { echo "ERROR: ${DIGEST} is not chart ${TAG}" >&2; exit 1; }
+
 if [[ "${MODE}" == "--check" ]]; then
   fail=0
   for f in "${SRC}"/*.yaml; do
