@@ -107,7 +107,14 @@ spec:
           - name: tailnet
             namespace: gateway-system
         rules:
-          - backendRefs:
+          # SABnzbd 5.2 refuses proxied requests while verify_xff_header is off,
+          # as it is in the config on the PVC. Dropping the header keeps gateway
+          # clients treated as the proxy itself, which is how 5.1 treats them.
+          - filters: &no-forwarded-for
+              - type: RequestHeaderModifier
+                requestHeaderModifier:
+                  remove: [X-Forwarded-For]
+            backendRefs:
               - identifier: app
                 port: *port
       api:
@@ -120,6 +127,7 @@ spec:
               - path:
                   type: PathPrefix
                   value: /api
+            filters: *no-forwarded-for
             backendRefs:
               - identifier: app
                 port: *port
