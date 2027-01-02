@@ -1,0 +1,18 @@
+---
+# The lanes (frecklelabs/lanes): a checker that starts one Job per case, and
+# the operator, reviewer and digest that run in them. The workloads and their
+# Kustomization live in the private repo; the namespace is created here, like
+# family-app's, because the private root Kustomization targets flux-system and
+# would rename a Namespace declared there.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: lanes
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/warn: restricted
+    # Opt in to the cluster-wide GHCR pull secret, for the private image. Only
+    # workloads that reference `ghcr-pull` use it.
+    freckle.systems/ghcr-pull: "true"
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled

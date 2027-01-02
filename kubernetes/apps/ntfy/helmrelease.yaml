@@ -56,8 +56,9 @@ spec:
               # cockpit publishes, nicole (the phone) reads. alt-nicole is the
               # admin and needs no entries. gatus (atlantis) publishes only
               # when cockpit itself is down. switchboard (ai-mcp) publishes the
-              # people's monthly Brave share alert.
-              NTFY_AUTH_ACCESS: nicole:cockpit:ro,cockpit:cockpit:wo,gatus:cockpit:wo,switchboard:cockpit:wo,nicole:seedbank:ro,seedbank:seedbank:wo
+              # people's monthly Brave share alert. lanes (frecklelabs/lanes)
+              # publishes asks, faults and the daily digest to its own topic.
+              NTFY_AUTH_ACCESS: nicole:cockpit:ro,cockpit:cockpit:wo,gatus:cockpit:wo,switchboard:cockpit:wo,nicole:seedbank:ro,seedbank:seedbank:wo,nicole:lanes:ro,lanes:lanes:wo
               # Instant iOS push: APNs only takes pushes relayed via ntfy.sh. It
               # gets the message id and a topic hash, never the content; the app
               # fetches the message from here. Token (ntfy-auth) avoids rate limits.
