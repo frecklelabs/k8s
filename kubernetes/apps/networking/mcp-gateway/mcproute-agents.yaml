@@ -51,14 +51,18 @@ spec:
       path: /mcp
       toolSelector:
         includeRegex:
-          - ^(get|trace|search|read|diff)_.*
+          - ^(get|trace|search|diff)_.*
+          # Named, not read_.*: other read tools return source file contents.
+          - ^read_flux_doc$
     - name: flux-atlantis
       kind: Backend
       group: gateway.envoyproxy.io
       path: /mcp
       toolSelector:
         includeRegex:
-          - ^(get|trace|search|read|diff)_.*
+          - ^(get|trace|search|diff)_.*
+          # Named, not read_.*: other read tools return source file contents.
+          - ^read_flux_doc$
   securityPolicy:
     oauth:
       issuer: https://k8s-oidc.freckle.systems/${CLUSTER_NAME}
