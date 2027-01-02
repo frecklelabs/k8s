@@ -11,10 +11,12 @@
 
 set -euo pipefail
 
-# Bump together with the chart tag in
+# Bump TAG and DIGEST with the chart tag in
 # kubernetes/apps/networking/envoy-gateway/controller/ocirepository.yaml,
 # CRDs first.
 TAG=v1.10.1
+# The chart digest for TAG, so a re-pushed tag cannot change the reference.
+DIGEST=sha256:5f9c690878489c3560d841a73a9d1228ed6616bbb4e40844aee9a853e0fdee9a
 CHART=oci://mirror.gcr.io/envoyproxy/gateway-helm
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -33,7 +35,7 @@ command -v helm >/dev/null || { echo "ERROR: helm required" >&2; exit 2; }
 WORK=$(mktemp -d)
 trap 'rm -rf "${WORK}"' EXIT
 
-helm pull "${CHART}" --version "${TAG}" --untar --untardir "${WORK}" >/dev/null
+helm pull "${CHART}@${DIGEST}" --untar --untardir "${WORK}" >/dev/null
 SRC="${WORK}/gateway-helm/charts/crds/crds/generated"
 
 if [[ "${MODE}" == "--check" ]]; then
@@ -41,6 +43,8 @@ if [[ "${MODE}" == "--check" ]]; then
   for f in "${SRC}"/*.yaml; do
     name=$(basename "${f}")
     cmp -s "${f}" "${DEST}/${name}" || { echo "MISMATCH: ${name}"; fail=1; }
+    # A file kustomization.yaml does not list is never applied.
+    grep -qxF "  - ./${name}" "${DEST}/kustomization.yaml" || { echo "UNLISTED: ${name}"; fail=1; }
   done
   # A CRD the chart no longer ships must not stay behind.
   for f in "${DEST}"/gateway.envoyproxy.io_*.yaml; do
@@ -48,7 +52,7 @@ if [[ "${MODE}" == "--check" ]]; then
     [[ -f "${SRC}/${name}" ]] || { echo "EXTRA: ${name}"; fail=1; }
   done
   if [[ ${fail} -eq 0 ]]; then
-    echo "OK: vendored Envoy Gateway CRDs match ${CHART}:${TAG}"
+    echo "OK: vendored Envoy Gateway CRDs match ${CHART}:${TAG}@${DIGEST}"
   fi
   exit ${fail}
 fi

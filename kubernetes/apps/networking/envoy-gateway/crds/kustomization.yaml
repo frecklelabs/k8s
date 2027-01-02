@@ -6,7 +6,7 @@
 # the gateway-api Flux KS — so the chart's whole crds/ dir is skipped
 # and we apply just the envoy-proxy CRDs here.
 #
-# When bumping the chart version, change TAG in
+# When bumping the chart version, change TAG and DIGEST in
 # scripts/vendor-envoy-gateway-crds.sh and re-run it. CI checks the files
 # against that tag.
 # yaml-language-server: $schema=https://www.schemastore.org/kustomization.json
