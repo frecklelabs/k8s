@@ -15,6 +15,10 @@ spec:
     # 10m (up from Helm's 5m default) so the migration hook Job has time to
     # run all database migrations on a fresh install.
     timeout: 10m
+    # The chart's values.schema.json $refs schemas on GitHub, which
+    # helm-controller refuses to fetch, so every install and upgrade fails
+    # validation. Drop this once the chart ships a self-contained schema.
+    disableSchemaValidation: true
     remediation:
       retries: 3
   upgrade:
@@ -33,6 +37,7 @@ spec:
     # retries: 0 so a slow migration is reported as a stuck HelmRelease we can
     # look at, rather than silently reverted three times.
     timeout: 20m
+    disableSchemaValidation: true # see install above
     cleanupOnFail: true
     remediation:
       retries: 0
